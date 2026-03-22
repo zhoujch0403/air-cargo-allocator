@@ -2,6 +2,10 @@
 
 这是一个基于浏览器的轻量级物流决策辅助工具。它能够帮助用户在 **成本 (Cost)**、**时效 (Lead Time)** 与 **供应商配额 (Vendor Capacity)** 之间寻找平衡，并通过启发式算法自动生成优化后的货量分配方案。
 
+
+https://github.com/user-attachments/assets/c11f931a-e587-4a64-9f88-e95cca08d811
+
+
 ---
 
 ## 核心分配逻辑说明
@@ -25,8 +29,10 @@
 
 ### 3. 加权指标计算
 监控整体方案的健康度：
-* **加权成本 ($WC$)**：$WC = \frac{\sum (Volume_i \cdot Cost_i)}{\sum Volume_i}$
-* **加权时效 ($WL$)**：$WL = \frac{\sum (Volume_i \cdot LT_i)}{\sum Volume_i}$
+* **加权成本 ($WC$)**：
+  $$WC = \frac{\sum (Volume_i \cdot Cost_i)}{\sum Volume_i}$$
+* **加权时效 ($WL$)**：
+  $$WL = \frac{\sum (Volume_i \cdot LT_i)}{\sum Volume_i}$$
 
 ---
 
