@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✈️ 空运货量分配策略对比工具</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+            background: #f5f5f5;
+            color: #1a1a2e;
+            min-height: 100vh
+        }
+
+        /* ============ Upload Page ============ */
+        .upload-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #0d1b2a 100%);
+            padding: 24px;
+        }
+
+        .upload-card {
+            background: rgba(255, 255, 255, .97);
+            border-radius: 24px;
+            padding: 48px 40px;
+            max-width: 560px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .35);
+        }
+
+        .upload-card h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1a1a2e;
+            margin-bottom: 8px
+        }
+
+        .upload-sub {
+            font-size: .92rem;
+            color: #666;
+            margin-bottom: 32px
+        }
+
+        .drop-zone {
+            border: 2.5px dashed #c0c6d0;
+            border-radius: 16px;
+            padding: 48px 24px;
+            cursor: pointer;
+            transition: all .3s ease;
+            position: relative;
+            background: linear-gradient(135deg, #f8f9ff, #f0f4ff);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #eef1ff, #e8ecff);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, .15);
+        }
+
+        .drop-zone.drag-over {
+            border-style: solid;
+            border-color: #764ba2
+        }
+
+        .drop-icon {
+            margin-bottom: 16px;
+            color: #667eea
+        }
+
+        .drop-icon svg {
+            width: 56px;
+            height: 56px
+        }
+
+        .drop-main {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px
+        }
+
+        .drop-or {
+            font-size: .82rem;
+            color: #999;
+            margin: 10px 0
+        }
+
+        .drop-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 10px;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+        }
+
+        .drop-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, .4)
+        }
+
+        .upload-note {
+            font-size: .78rem;
+            color: #999;
+            margin-top: 20px
+        }
+
+        .upload-format {
+            margin-top: 16px;
+            text-align: left;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-size: .78rem;
+            color: #666;
+        }
+
+        .upload-format strong {
+            color: #333;
+            font-size: .82rem
+        }
+
+        .upload-format code {
+            background: #e8eaed;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-size: .72rem
+        }
+
+        .error-box {
+            margin-top: 16px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            font-size: .84rem;
+            text-align: left;
+            display: none;
+        }
+
+        /* ============ Result Page ============ */
+        .result-page {
+            padding: 24px 20px
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .result-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700
+        }
+
+        .sub {
+            font-size: .88rem;
+            color: #666;
+            margin-top: 4px
+        }
+
+        .sub input[type=number] {
+            width: 80px;
+            font-size: .88rem;
+            padding: 2px 6px;
+            border: 1px solid #aaa;
+            border-radius: 4px;
+            text-align: center;
+            font-family: inherit
+        }
+
+        .btn-back {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: .84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            white-space: nowrap;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(240, 147, 251, .4)
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: .78rem;
+            table-layout: fixed;
+        }
+
+        thead th {
+            background: #1a1a2e;
+            color: #fff;
+            padding: 10px 4px;
+            text-align: center;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            white-space: normal;
+            overflow: hidden;
+        }
+
+        thead th.ah {
+            background: #16213e
+        }
+
+        thead th.ach {
+            background: #0f3460;
+            color: #00d2ff
+        }
+
+        thead th.sh {
+            background: #1a1a2e;
+            border-left: 3px solid #0f3460;
+            border-right: 3px solid #0f3460
+        }
+
+        /* Manual section header */
+        thead th.sh2 {
+            background: #1a1a2e;
+            border-left: 3px solid #5b2c8e;
+            border-right: 3px solid #5b2c8e
+        }
+
+        thead th.mh {
+            background: #3b1f6e;
+            color: #e8b4f8
+        }
+
+        td {
+            padding: 8px 4px;
+            border-bottom: 1px solid #ddd;
+            vertical-align: middle;
+            text-align: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .n {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+            font-family: 'Inter', monospace
+        }
+
+        .rc {
+            font-weight: 600;
+            font-size: .74rem;
+            border-right: 2px solid #ccc;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .vc {
+            font-weight: 600;
+            text-align: center;
+            border-right: 2px solid #ccc
+        }
+
+        .sp {
+            background: linear-gradient(90deg, #ccc, #e8e8e8, #ccc);
+            border-left: 2px solid #aaa;
+            border-right: 2px solid #aaa;
+            padding: 0
+        }
+
+        .sp2 {
+            background: linear-gradient(90deg, #c8b, #e8d8e8, #c8b);
+            border-left: 2px solid #a8a;
+            border-right: 2px solid #a8a;
+            padding: 0
+        }
+
+        .al {
+            font-weight: 500
+        }
+
+        .ac {
+            font-weight: 700;
+            background: rgba(15, 52, 96, .06) !important;
+            border-left: 2px solid #0f3460
+        }
+
+        .ppc {
+            font-weight: 700;
+            font-size: .85rem;
+            color: #0f3460;
+            border-left: 2px solid #ccc;
+            background: rgba(15, 52, 96, .03) !important
+        }
+
+        /* Manual Adjust column */
+        .mc {
+            background: rgba(91, 44, 142, .04) !important;
+            padding: 4px 2px;
+        }
+
+        .manual-input {
+            width: 76px;
+            font-size: .76rem;
+            padding: 5px 4px;
+            border: 1.5px solid #ccc;
+            border-radius: 6px;
+            text-align: center;
+            font-family: 'Inter', monospace;
+            font-variant-numeric: tabular-nums;
+            transition: all .2s;
+            background: #fdfdfd;
+            -moz-appearance: textfield;
+        }
+
+        .manual-input::-webkit-inner-spin-button,
+        .manual-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .manual-input:focus {
+            border-color: #764ba2;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(118, 75, 162, .15);
+            background: #fff;
+        }
+
+        .manual-input:disabled {
+            background: #f0f0f0;
+            color: #bbb;
+            border-color: #ddd;
+            cursor: not-allowed;
+        }
+
+        .manual-input.manual-modified {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 2px rgba(118, 75, 162, .25);
+            background: #faf5ff;
+        }
+
+        .manual-input.manual-inc {
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, .2);
+            background: #f0fdf4;
+        }
+
+        .manual-input.manual-dec {
+            border-color: #c62828;
+            box-shadow: 0 0 0 2px rgba(198, 40, 40, .2);
+            background: #fef2f2;
+        }
+
+        /* Adjusted Preferred % column */
+        .adj-ppc {
+            font-weight: 700;
+            font-size: .85rem;
+            color: #5b2c8e;
+            border-left: 2px solid #ccc;
+            background: rgba(91, 44, 142, .03) !important;
+            vertical-align: middle;
+        }
+
+        .route-hint {
+            display: none;
+            font-size: .58rem;
+            font-weight: 600;
+            padding: 1px 4px;
+            border-radius: 3px;
+            white-space: nowrap;
+            line-height: 1.4;
+            margin-bottom: 2px;
+            text-align: center;
+        }
+
+        .route-hint.hint-over {
+            display: block;
+            background: #fef2f2;
+            color: #c62828;
+            border: 1px solid #fecaca;
+        }
+
+        .route-hint.hint-under {
+            display: block;
+            background: #fefce8;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .route-hint.hint-hidden {
+            display: none;
+        }
+
+        /* Metric comparison colors */
+        .metric-better {
+            color: #2e7d32 !important;
+            font-weight: 800 !important;
+        }
+
+        .metric-worse {
+            color: #c62828 !important;
+            font-weight: 800 !important;
+        }
+
+        .metric-same {
+            color: #1a1a2e !important;
+        }
+
+        .bp {
+            background: linear-gradient(135deg, #f5af19, #f12711);
+            color: #fff;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: .68rem;
+            font-weight: 600;
+            white-space: nowrap
+        }
+
+        .bn {
+            background: #e0e0e0;
+            color: #666;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: .68rem
+        }
+
+        .sr td {
+            background: #e8eaed !important;
+            font-weight: 700;
+            border-top: 3px solid #1a1a2e;
+            padding: 12px 4px
+        }
+
+        .sr td:first-child {
+            border-top: 3px solid #1a1a2e;
+        }
+
+        .sl {
+            text-align: right;
+            padding-right: 10px !important;
+            font-size: .82rem
+        }
+
+        .sv {
+            font-size: .82rem
+        }
+
+        /* 变化量 delta 标记样式 */
+        .delta {
+            font-size: .66rem;
+            font-weight: 600;
+            margin-left: 2px
+        }
+
+        .delta-inc {
+            color: #2e7d32
+        }
+
+        .delta-dec {
+            color: #c62828
+        }
+
+        /* 闪烁动画 */
+        @keyframes flash-inc {
+            0% {
+                background: rgba(102, 187, 106, .5)
+            }
+
+            100% {
+                background: transparent
+            }
+        }
+
+        @keyframes flash-dec {
+            0% {
+                background: rgba(239, 83, 80, .5)
+            }
+
+            100% {
+                background: transparent
+            }
+        }
+
+        .cell-flash-inc {
+            animation: flash-inc .6s ease-out
+        }
+
+        .cell-flash-dec {
+            animation: flash-dec .6s ease-out
+        }
+
+        .ca {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding: 14px 20px;
+            background: #fff;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .si {
+            font-size: .88rem;
+            color: #555;
+            flex: 1;
+            min-width: 300px
+        }
+
+        .si .sd {
+            font-weight: 600;
+            color: #1a1a2e;
+            margin-bottom: 4px
+        }
+
+        .si .dt {
+            font-size: .82rem;
+            color: #888
+        }
+
+        .btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            white-space: nowrap
+        }
+
+        .btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important
+        }
+
+        .btn2 {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, .3)
+        }
+
+        .btn2:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(102, 126, 234, .5)
+        }
+
+        .btn2.rs {
+            background: linear-gradient(135deg, #f093fb, #f5576c)
+        }
+
+        .btn2.instant {
+            background: linear-gradient(135deg, #ff9a56, #ff6a00);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255, 106, 0, .3)
+        }
+
+        .btn2.instant:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255, 106, 0, .5)
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ============ Upload Page ============ -->
+    <div class="upload-page" id="uploadPage">
+        <div class="upload-card">
+            <h1>✈️ 空运货量分配策略对比工具</h1>
+            <p class="upload-sub">上传数据文件，自动生成策略对比与调整分析</p>
+            <div class="drop-zone" id="dropZone">
+                <div class="drop-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                </div>
+                <p class="drop-main">拖拽 CSV 文件到此处</p>
+                <p class="drop-or">— 或者 —</p>
+                <button class="drop-btn" onclick="document.getElementById('fileInput').click()">📁 点击选择文件</button>
+                <input type="file" id="fileInput" accept=".csv" style="display:none">
+            </div>
+            <p class="upload-note">支持 .csv 格式 · Excel 中可通过「另存为 → CSV UTF-8」导出</p>
+            <div class="upload-format">
+                <strong>📋 数据格式要求和示例（列名需完全一致）:</strong>
+                <div style="margin-top: 8px; line-height: 1.6;">
+                    •<code>Routes</code>: SG--SIN-EC/QZ/SC-T<br>
+                    •<code>Solution ID</code>: SG-39<br>
+                    •<code>Vendor</code>: KERRY<br>
+                    •<code>Vendor Max Capacity (kg/week)</code>: 14000（不需要加单位）<br>
+                    •<code>Vendor Tag</code>（优选请标记为 <strong>Preferred</strong>，非优选请留空）<br>
+                    •<code>Cost (usd/kg)</code>: 10（不需要加单位）<br>
+                    •<code>Lead time</code>: 1（不需要加单位）<br>
+                    •<code>Routes Volume</code>: 5000（不需要加单位）
+                </div>
+            </div>
+            <div class="error-box" id="errorBox"></div>
+        </div>
+    </div>
+
+    <!-- ============ Result Page ============ -->
+    <div class="result-page" id="resultPage" style="display:none">
+        <div class="result-header">
+            <div>
+                <h1>✈️ 空运货量分配策略对比</h1>
+                <p class="sub">预算: <input type="number" id="budgetInput" step="0.01"
+                        style="width:80px;font-size:.88rem;padding:2px 6px;border:1px solid #aaa;border-radius:4px;text-align:center"
+                        onchange="if(typeof doReset==='function'){doReset()}">
+                    usd/kg</p>
+            </div>
+            <button class="btn-back" onclick="goBack()">📂 重新上传</button>
+        </div>
+        <div id="tableContainer"></div>
+        <div class="ca">
+            <div class="si">
+                <div class="sd" id="sd">Current 列 = LT Driven 初始值，等待调整</div>
+                <div class="dt" id="dt"></div>
+            </div>
+            <div class="btns">
+                <button class="btn btn2" id="b2" onclick="handleMainBtn()">▶ 自动调整到完成</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        //  Section 1: CSV 解析器 — 解析上传的 CSV 文件为对象数组
+        // =====================================================================
+        /** 解析 CSV 文本，返回 [{列名: 值, ...}, ...] */
+        function parseCsv(text) {
+            if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) throw new Error('CSV 文件至少需要包含标题行和一行数据');
+
+            function splitRow(line) {
+                const result = [];
+                let current = '', inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const c = line[i];
+                    if (c === '"') { inQuotes = !inQuotes; }
+                    else if (c === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+                    else { current += c; }
+                }
+                result.push(current.trim());
+                return result;
+            }
+
+            const headers = splitRow(lines[0]);
+            return lines.slice(1).map(line => {
+                const values = splitRow(line);
+                const row = {};
+                headers.forEach((h, j) => { row[h] = values[j] !== undefined ? values[j] : ''; });
+                return row;
+            });
+        }
+
+        /** 将数值列从字符串转为 number 类型 */
+        function convertTypes(data) {
+            return data.map(row => ({
+                ...row,
+                'Vendor Max Capacity (kg/week)': parseFloat(row['Vendor Max Capacity (kg/week)']) || 0,
+                'Cost (usd/kg)': parseFloat(row['Cost (usd/kg)']) || 0,
+                'Lead time': parseFloat(row['Lead time']) || 0,
+                'Routes Volume': parseFloat(row['Routes Volume']) || 0,
+                'Vendor Tag': (row['Vendor Tag'] || '').trim(),
+            }));
+        }
+
+        /** 校验 CSV 是否包含所有必需列 */
+        function validateColumns(data) {
+            const required = ['Routes', 'Solution ID', 'Vendor', 'Vendor Max Capacity (kg/week)',
+                'Vendor Tag', 'Cost (usd/kg)', 'Lead time', 'Routes Volume'];
+            const keys = Object.keys(data[0]);
+            const missing = required.filter(c => !keys.includes(c));
+            if (missing.length > 0) {
+                throw new Error('缺少必要的列: ' + missing.join(', '));
+            }
+        }
+
+        // =====================================================================
+        //  Section 2: 工具函数
+        // =====================================================================
+        /** 按指定 key 分组，保持原始顺序。返回 [{key, rows}, ...] */
+        function groupByOrder(arr, key) {
+            const map = new Map();
+            for (const item of arr) {
+                const k = item[key];
+                if (!map.has(k)) map.set(k, []);
+                map.get(k).push(item);
+            }
+            return Array.from(map, ([k, rows]) => ({ key: k, rows }));
+        }
+
+        // =====================================================================
+        //  Section 3: 三种分配策略的计算
+        // =====================================================================
+
+        /**
+         * 计算 Vendor Cap（单个供应商的最大分配量上限）
+         * 规则: route 总量 < 14000 时不限制；否则按递减比例计算，最低 47%
+         * @param {number} routeVolume — 该 route 的总需求量
+         */
+        function calcVendorCap(routeVolume) {
+            if (routeVolume < 14000) return routeVolume;
+            const capPct = Math.max(0.84 - 0.000003 * routeVolume, 0.47);
+            return Math.floor(routeVolume * capPct);
+        }
+
+        /** Cost Driven 策略：按成本从低到高分配，不区分 Preferred/Normal */
+        function getCostDriven(data) {
+            const alloc = {};
+            for (const { rows } of groupByOrder(data, 'Routes')) {
+                let rem = rows[0]['Routes Volume'];
+                const vCap = calcVendorCap(rem);
+                const sorted = [...rows].sort((a, b) => a['Cost (usd/kg)'] - b['Cost (usd/kg)']);
+                for (const r of sorted) {
+                    const sid = r['Solution ID'];
+                    if (rem <= 0) { alloc[sid] = 0; continue; }
+                    const effCap = Math.min(r['Vendor Max Capacity (kg/week)'], vCap);
+                    const a = Math.min(rem, effCap);
+                    rem -= a;
+                    alloc[sid] = a;
+                }
+            }
+            return alloc;
+        }
+
+        /** LT Driven 策略：优先分配 Preferred（按 LT 排序），剩余给 Normal（按 Cost 排序） */
+        function getLtDriven(data) {
+            const alloc = {};
+            for (const { rows } of groupByOrder(data, 'Routes')) {
+                let rem = rows[0]['Routes Volume'];
+                const vCap = calcVendorCap(rem);
+                for (const r of rows) alloc[r['Solution ID']] = 0;
+
+                const preferred = rows.filter(r => r['Vendor Tag'] === 'Preferred')
+                    .sort((a, b) => a['Lead time'] - b['Lead time']);
+                for (const r of preferred) {
+                    if (rem <= 0) break;
+                    const effCap = Math.min(r['Vendor Max Capacity (kg/week)'], vCap);
+                    const a = Math.min(rem, effCap);
+                    rem -= a;
+                    alloc[r['Solution ID']] = a;
+                }
+
+                if (rem > 0) {
+                    const nonPref = rows.filter(r => r['Vendor Tag'] !== 'Preferred')
+                        .sort((a, b) => a['Cost (usd/kg)'] - b['Cost (usd/kg)']);
+                    for (const r of nonPref) {
+                        if (rem <= 0) break;
+                        const effCap = Math.min(r['Vendor Max Capacity (kg/week)'], vCap);
+                        const a = Math.min(rem, effCap);
+                        rem -= a;
+                        alloc[r['Solution ID']] = a;
+                    }
+                }
+            }
+            return alloc;
+        }
+
+        /** 根据分配结果计算加权 Cost 和加权 Lead Time */
+        function calcWeighted(alloc, info) {
+            const tv = Object.values(alloc).reduce((s, v) => s + v, 0);
+            if (tv === 0) return { wc: 0, wl: 0 };
+            let wc = 0, wl = 0;
+            for (const s in alloc) {
+                wc += alloc[s] * info[s]['Cost (usd/kg)'];
+                wl += alloc[s] * info[s]['Lead time'];
+            }
+            return { wc: Math.round(wc / tv * 10000) / 10000, wl: Math.round(wl / tv * 10000) / 10000 };
+        }
+
+        /** 排序展示数据：每个 route 内 Preferred 按 LT 升序在前，Normal 按 Cost 升序在后 */
+        function sortData(data) {
+            const result = [];
+            for (const { rows } of groupByOrder(data, 'Routes')) {
+                const filled = rows.map(r => ({ ...r, 'Vendor Tag': r['Vendor Tag'] || '' }));
+                const pref = filled.filter(r => r['Vendor Tag'] === 'Preferred')
+                    .sort((a, b) => a['Lead time'] - b['Lead time']);
+                const nonPref = filled.filter(r => r['Vendor Tag'] !== 'Preferred')
+                    .sort((a, b) => a['Cost (usd/kg)'] - b['Cost (usd/kg)']);
+                result.push(...pref, ...nonPref);
+            }
+            return result;
+        }
+
+        /** 计算加权 Preferred 占比（基于总量 TV） */
+        function calcWeightedPrefPct(allocObj) {
+            let prefSum = 0;
+            for (const s in allocObj) {
+                if (SOL[s] && SOL[s].tag === 'Preferred') prefSum += allocObj[s];
+            }
+            return TV > 0 ? prefSum / TV * 100 : 0;
+        }
+
+        // =====================================================================
+        //  Section 4: 全局状态变量
+        // =====================================================================
+        const ROUTE_COLORS = ['#dbeafe', '#fef3c7', '#d1fae5', '#ede9fe', '#fce7f3', '#ffedd5']; // route 行背景色轮换
+        let SOL = {};    // Solution 信息表: {sid: {cost, lt, cap, effectiveCap, route, tag, vendor}}
+        let INIT = {};   // LT Driven 初始分配量: {sid: kg}
+        let TV = 0;      // 所有 route 的总需求量
+        let RV = {};     // 各 route 的需求量: {routeName: kg}
+        let ROUTES = []; // route 名称列表（有序）
+        let alloc = {};  // Optimized 列的当前分配: {sid: kg}
+        let costSum = 0; // alloc 的加权成本分子（Σ alloc[s] * cost[s]）
+        let ltSum = 0;   // alloc 的加权时效分子（Σ alloc[s] * lt[s]）
+        let finished = false, autoRunning = false, skipToFinish = false; // 自动调整流程状态
+        let initialLc = 0, initialLl = 0; // LT Driven 策略的初始加权 Cost 和 LT
+        let manualAdjust = {};  // Adjusted 列的当前分配: {sid: kg}
+        // 自动优化完成后的参考值，用于手动列的颜色比较
+        let autoWc = 0, autoWl = 0, autoWeightedPrefPct = 0;
+
+        // =====================================================================
+        //  Section 5: 主处理流程 — 解析数据 → 计算策略 → 构建表格
+        // =====================================================================
+        /** 主入口：接收 CSV 原始数据，计算所有策略，渲染表格 */
+        function processAndRender(rawData) {
+            validateColumns(rawData);
+            const data = convertTypes(rawData);
+
+            const info = {};
+            for (const r of data) info[r['Solution ID']] = r;
+
+            const ca = getCostDriven(data);
+            const la = getLtDriven(data);
+            const sdf = sortData(data);
+
+            const cw = calcWeighted(ca, info);
+            const lw = calcWeighted(la, info);
+            const cc = cw.wc, cl = cw.wl;  // Cost Driven 的加权成本和时效
+            const lc = lw.wc, ll = lw.wl;  // LT Driven 的加权成本和时效
+            const defaultBudget = Math.round((cc + lc) / 2 * 10000) / 10000; // 默认预算 = 两策略成本均值
+
+            // Populate global state
+            SOL = {};
+            for (const r of data) {
+                const vCap = calcVendorCap(r['Routes Volume']);
+                SOL[r['Solution ID']] = {
+                    cost: r['Cost (usd/kg)'], lt: r['Lead time'],
+                    cap: r['Vendor Max Capacity (kg/week)'],
+                    effectiveCap: Math.min(r['Vendor Max Capacity (kg/week)'], vCap),
+                    route: r['Routes'], tag: r['Vendor Tag'], vendor: r['Vendor'],
+                };
+            }
+            INIT = {};
+            for (const s in la) INIT[s] = Math.round(la[s] * 10000) / 10000;
+            TV = Object.values(la).reduce((s, v) => s + v, 0);
+
+            RV = {};
+            for (const { key, rows } of groupByOrder(data, 'Routes')) {
+                RV[key] = rows[0]['Routes Volume'];
+            }
+
+            ROUTES = [...new Set(sdf.map(r => r['Routes']))];
+            initialLc = lc;
+            initialLl = ll;
+
+            // Compute weighted preferred % for Cost Driven and LT Driven
+            const costDrivenWP = calcWeightedPrefPctFromAlloc(ca);
+            const ltDrivenWP = calcWeightedPrefPctFromAlloc(la);
+
+            // Build table
+            const rcm = {};
+            ROUTES.forEach((r, i) => { rcm[r] = ROUTE_COLORS[i % ROUTE_COLORS.length]; });
+
+            const rcnt = {};
+            for (const r of sdf) { rcnt[r['Routes']] = (rcnt[r['Routes']] || 0) + 1; }
+
+            let rowsHtml = '';
+            const seen = new Set();
+            for (const r of sdf) {
+                const sid = r['Solution ID'], rt = r['Routes'];
+                const first = !seen.has(rt); seen.add(rt);
+                const bg = rcm[rt];
+                const tag = r['Vendor Tag'];
+                const badge = tag === 'Preferred'
+                    ? '<span class="bp">⭐ Preferred</span>'
+                    : '<span class="bn">Normal</span>';
+                const ri = ROUTES.indexOf(rt);
+                let rs = '';
+                if (first) {
+                    const rv = r['Routes Volume'];
+                    const grp = sdf.filter(x => x['Routes'] === rt);
+                    const prefAlloc = grp.filter(x => x['Vendor Tag'] === 'Preferred')
+                        .reduce((s, x) => s + (la[x['Solution ID']] || 0), 0);
+                    const prefPct = rv > 0 ? Math.round(prefAlloc / rv * 1000) / 10 : 0;
+                    const routeVCap = calcVendorCap(rv);
+                    rs = `<td class="rc" rowspan="${rcnt[rt]}">${rt}</td><td class="vc" rowspan="${rcnt[rt]}">${rv.toLocaleString()}</td><td class="vc" rowspan="${rcnt[rt]}">${routeVCap.toLocaleString()}</td>`;
+                    var ppHtml = `<td class="ppc" rowspan="${rcnt[rt]}" id="pp-${ri}">${prefPct}%</td>`;
+                    var adjPpHtml = `<td class="adj-ppc" rowspan="${rcnt[rt]}" id="adj-pp-${ri}"><span class="route-hint hint-hidden" id="hint-${ri}"></span><span id="adj-pp-val-${ri}">-</span></td>`;
+                }
+                const cda = Math.round(ca[sid] || 0);
+                const lda = Math.round(la[sid] || 0);
+                rowsHtml += `<tr data-sid="${sid}" style="background:${bg}">${rs}`;
+                rowsHtml += `<td>${sid}</td><td>${r['Vendor']}</td>`;
+                rowsHtml += `<td class="n">${r['Vendor Max Capacity (kg/week)'].toLocaleString()}</td>`;
+                rowsHtml += `<td>${badge}</td><td class="n">${r['Cost (usd/kg)']}</td><td class="n">${r['Lead time']}</td>`;
+                rowsHtml += `<td class="sp"></td><td class="al n">${cda.toLocaleString()}</td>`;
+                rowsHtml += `<td class="al n" id="lt-${sid}">${lda.toLocaleString()}</td>`;
+                rowsHtml += `<td class="al ac n" id="cur-${sid}">${lda.toLocaleString()}</td>`;
+                if (first) rowsHtml += ppHtml;
+                // Manual Adjust columns
+                rowsHtml += `<td class="sp2"></td>`;
+                rowsHtml += `<td class="mc"><input type="number" class="manual-input" id="manual-${sid}" disabled value="" min="0" oninput="onManualInput('${sid}')"></td>`;
+                if (first) rowsHtml += adjPpHtml;
+                rowsHtml += '</tr>\n';
+            }
+
+            const summaryHtml = `<tr class="sr"><td colspan="9" class="sl">加权 Cost (usd/kg)</td><td class="sp"></td>
+    <td class="al n sv">${cc}</td><td class="al n sv">${lc}</td><td class="al ac n sv" id="cur-wc">${lc}</td><td class="ppc sv" id="sum-pp">${ltDrivenWP}%</td>
+    <td class="sp2"></td><td class="al n sv mc" id="manual-wc">-</td><td class="adj-ppc sv" id="sum-adj-pp">-</td></tr>
+  <tr class="sr"><td colspan="9" class="sl">加权 Lead Time (days)</td><td class="sp"></td>
+    <td class="al n sv">${cl}</td><td class="al n sv">${ll}</td><td class="al ac n sv" id="cur-wl">${ll}</td><td class="ppc sv">-</td>
+    <td class="sp2"></td><td class="al n sv mc" id="manual-wl">-</td><td class="adj-ppc sv">-</td></tr>`;
+
+            const tableHtml = `<table><thead><tr>
+    <th style="width:110px">Routes</th><th style="width:62px">Routes Capacity</th><th style="width:62px">Vendor Cap</th><th style="width:52px">Solution</th><th style="width:82px">Vendor</th><th style="width:62px">Capacity</th><th style="width:80px">Tag</th><th style="width:48px">Cost</th><th style="width:36px">LT</th>
+    <th class="sh" style="width:10px"></th><th class="ah" style="width:76px">Cost Driven</th><th class="ah" style="width:76px">LT Driven</th><th class="ach" style="width:120px">Optimized</th><th class="ach" style="width:72px">Preferred %</th>
+    <th class="sh2" style="width:10px"></th><th class="mh" style="width:100px">Adjusted <button id="btnManualReset" onclick="resetManualToInit()" style="display:none;margin-left:4px;padding:2px 8px;border:none;border-radius:6px;background:#f5b4b4;color:#3b1f6e;font-size:.68rem;font-weight:700;cursor:pointer">🔄 重置</button></th><th class="mh" style="width:72px">Preferred %</th>
+  </tr></thead><tbody>${rowsHtml}${summaryHtml}</tbody></table>`;
+
+            document.getElementById('tableContainer').innerHTML = tableHtml;
+            document.getElementById('budgetInput').value = defaultBudget;
+            document.getElementById('dt').textContent = '预算目标: ' + defaultBudget + ' usd/kg';
+            document.getElementById('sd').textContent = 'Optimized 列 = LT Driven 初始值，等待调整';
+
+            // Init adjustment engine
+            init();
+            finished = false; autoRunning = false; skipToFinish = false;
+            manualAdjust = {};
+
+            document.getElementById('b2').disabled = false;
+            document.getElementById('b2').textContent = '▶ 自动调整到完成';
+            document.getElementById('b2').classList.remove('rs', 'instant');
+            document.getElementById('btnManualReset').style.display = 'none';
+
+            // Show result page
+            document.getElementById('uploadPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = '';
+        }
+
+        /** 从任意分配对象计算加权 Preferred %（不依赖全局 TV，自行求和） */
+        function calcWeightedPrefPctFromAlloc(allocObj) {
+            let prefSum = 0, totalVol = 0;
+            for (const s in allocObj) {
+                totalVol += allocObj[s];
+                if (SOL[s] && SOL[s].tag === 'Preferred') prefSum += allocObj[s];
+            }
+            return totalVol > 0 ? (prefSum / totalVol * 100).toFixed(1) : '0.0';
+        }
+
+        // =====================================================================
+        //  Section 6: 自动调整引擎 — 在预算约束下逐步转移货量
+        // =====================================================================
+        /** 获取用户输入的预算值 */
+        function getBUD() {
+            return parseFloat(document.getElementById('budgetInput').value) || initialLc;
+        }
+
+        /** 初始化 alloc 为 LT Driven 初始值，重算 costSum/ltSum */
+        function init() {
+            alloc = {};
+            for (const s in INIT) alloc[s] = INIT[s];
+            costSum = 0; ltSum = 0;
+            for (const s in alloc) {
+                costSum += alloc[s] * SOL[s].cost;
+                ltSum += alloc[s] * SOL[s].lt;
+            }
+        }
+
+        /**
+         * 在同一 route 内寻找可转移的供应商对 (source → dest)
+         * 优先 Preferred→Preferred，其次 Preferred→Normal
+         * 选择成本差最大的对，以最快降低加权成本
+         * @returns [sourceId, destId, costSaving] 或 null
+         */
+        function findPair() {
+            const routes = {};
+            for (const s in SOL) {
+                const r = SOL[s].route;
+                if (!routes[r]) routes[r] = [];
+                routes[r].push(s);
+            }
+            let b1 = null, b2 = null;
+            for (const r in routes) {
+                const ids = routes[r];
+                for (const si of ids) {
+                    for (const di of ids) {
+                        if (si === di) continue;
+                        const sv = SOL[si], dv = SOL[di];
+                        const sa = alloc[si] || 0;
+                        const da = alloc[di] || 0;
+                        const dr = dv.effectiveCap - da;
+                        if (sa > 0 && dr > 0) {
+                            const sav = sv.cost - dv.cost;
+                            if (sav > 0) {
+                                const sp = sv.tag === 'Preferred', dp = dv.tag === 'Preferred';
+                                if (sp && dp && (!b1 || sav > b1[2])) b1 = [si, di, sav];
+                                else if (sp && !dp && (!b2 || sav > b2[2])) b2 = [si, di, sav];
+                            }
+                        }
+                    }
+                }
+            }
+            return b1 || b2 || null;
+        }
+
+        /** 静默转移 1 步, 不更新 DOM（用于跳到完成） */
+        function transferSilent() {
+            if (finished) return false;
+            const wc = costSum / TV;
+            if (wc <= getBUD() + 1e-6) { finished = true; return false; }
+            const p = findPair();
+            if (!p) { finished = true; return false; }
+            const [si, di, sav] = p;
+            const sa = alloc[si], dr = SOL[di].effectiveCap - (alloc[di] || 0);
+            const need = (costSum / TV - getBUD()) * TV / sav;
+            const t = Math.min(1, sa, dr, Math.max(need, 0.01));
+            if (t <= 1e-9) { finished = true; return false; }
+            alloc[si] -= t;
+            alloc[di] = (alloc[di] || 0) + t;
+            costSum += (SOL[di].cost - SOL[si].cost) * t;
+            ltSum += (SOL[di].lt - SOL[si].lt) * t;
+            if (costSum / TV <= getBUD() + 1e-6) finished = true;
+            return true;
+        }
+
+        /** 转移 1 步并实时更新 DOM（用于动画展示） */
+        function transfer1() {
+            if (finished) return false;
+            const wc = costSum / TV;
+            if (wc <= getBUD() + 1e-6) { finished = true; return false; }
+            const p = findPair();
+            if (!p) { finished = true; return false; }
+            const [si, di, sav] = p;
+            const sa = alloc[si], dr = SOL[di].effectiveCap - (alloc[di] || 0);
+            const need = (costSum / TV - getBUD()) * TV / sav;
+            const t = Math.min(1, sa, dr, Math.max(need, 0.01));
+            if (t <= 1e-9) { finished = true; return false; }
+            alloc[si] -= t;
+            alloc[di] = (alloc[di] || 0) + t;
+            costSum += (SOL[di].cost - SOL[si].cost) * t;
+            ltSum += (SOL[di].lt - SOL[si].lt) * t;
+            updCell(si); updCell(di); updMetrics(); updPrefPct(SOL[si].route);
+            const sv = SOL[si], dv = SOL[di];
+            const layer = (sv.tag === 'Preferred' && dv.tag === 'Preferred') ? '🟢 优选→优选' : '🟡 优选→普通';
+            document.getElementById('sd').textContent = layer + ' | ' + sv.vendor + (sv.tag === 'Preferred' ? '⭐' : '') + '(' + sv.cost + ') → ' + dv.vendor + (dv.tag === 'Preferred' ? '⭐' : '') + '(' + dv.cost + ')';
+            document.getElementById('dt').textContent = '转移 ' + t.toFixed(1) + ' kg | 加权成本: ' + (costSum / TV).toFixed(4) + ' → 目标: ' + getBUD();
+            if (costSum / TV <= getBUD() + 1e-6) finished = true;
+            return true;
+        }
+
+        /** 更新 Optimized 列某个 solution 的显示值和变化量(delta) */
+        function updCell(sid) {
+            const c = document.getElementById('cur-' + sid);
+            if (!c) return;
+            const v = alloc[sid], iv = INIT[sid];
+            const rounded = Math.round(v);
+            const delta = rounded - Math.round(iv);
+
+            let html = rounded.toLocaleString();
+            if (delta !== 0) {
+                const sign = delta > 0 ? '+' : '';
+                const cls = delta > 0 ? 'delta-inc' : 'delta-dec';
+                html += `<span class="delta ${cls}">(${sign}${delta.toLocaleString()})</span>`;
+            }
+            c.innerHTML = html;
+
+            c.classList.remove('cell-flash-inc', 'cell-flash-dec');
+            void c.offsetWidth;
+            c.className = c.className.replace(/\bcell-flash-inc\b|\bcell-flash-dec\b/g, '').trim();
+            void c.offsetWidth;
+            if (delta < 0) { c.classList.add('cell-flash-dec'); }
+            else if (delta > 0) { c.classList.add('cell-flash-inc'); }
+        }
+
+        /** 批量更新所有 Optimized 列的显示（跳到完成后调用） */
+        function updAllCells() {
+            for (const sid in INIT) {
+                const c = document.getElementById('cur-' + sid);
+                if (!c) continue;
+                const v = alloc[sid], iv = INIT[sid];
+                const rounded = Math.round(v);
+                const delta = rounded - Math.round(iv);
+
+                let html = rounded.toLocaleString();
+                if (delta !== 0) {
+                    const sign = delta > 0 ? '+' : '';
+                    const cls = delta > 0 ? 'delta-inc' : 'delta-dec';
+                    html += `<span class="delta ${cls}">(${sign}${delta.toLocaleString()})</span>`;
+                }
+                c.innerHTML = html;
+                c.className = 'al ac n';
+            }
+        }
+
+        /** 更新底部 Optimized 列的加权 Cost 和 LT 显示 */
+        function updMetrics() {
+            document.getElementById('cur-wc').textContent = (costSum / TV).toFixed(4);
+            document.getElementById('cur-wl').textContent = (ltSum / TV).toFixed(4);
+        }
+
+        /** 更新 Optimized 列某个 route 的 Preferred % 显示 */
+        function updPrefPct(route) {
+            const ri = ROUTES.indexOf(route);
+            const cell = document.getElementById('pp-' + ri);
+            if (!cell) return;
+            let prefSum = 0;
+            for (const s in SOL) {
+                if (SOL[s].route === route && SOL[s].tag === 'Preferred') {
+                    prefSum += (alloc[s] || 0);
+                }
+            }
+            const pct = (prefSum / RV[route] * 100).toFixed(1);
+            cell.textContent = pct + '%';
+        }
+
+        function updAllPrefPct() {
+            for (let i = 0; i < ROUTES.length; i++) updPrefPct(ROUTES[i]);
+            // Also update summary weighted preferred %
+            const wp = calcWeightedPrefPctFromAlloc(alloc);
+            const sumPp = document.getElementById('sum-pp');
+            if (sumPp) sumPp.textContent = wp + '%';
+        }
+
+        // =====================================================================
+        //  Section 6b: 手动调整逻辑 — Adjusted 列的输入、指标计算、差异提示
+        // =====================================================================
+
+        /**
+         * 指标颜色比较：将 el 标记为 better/worse/same
+         * @param {Element} el — 目标 DOM 元素
+         * @param {number} newVal — 手动列的值
+         * @param {number} refVal — Optimized 列的参考值
+         * @param {boolean} higherIsBetter — true: 越高越好(如 Preferred%)，false: 越低越好(如 Cost/LT)
+         * @param {number} decimals — 比较时保留的小数位数
+         */
+        function applyMetricColor(el, newVal, refVal, higherIsBetter, decimals) {
+            el.classList.remove('metric-better', 'metric-worse', 'metric-same');
+            const factor = Math.pow(10, decimals);
+            const rNew = Math.round(newVal * factor) / factor;
+            const rRef = Math.round(refVal * factor) / factor;
+            const diff = rNew - rRef;
+            if (diff === 0) {
+                el.classList.add('metric-same');
+            } else if ((higherIsBetter && diff > 0) || (!higherIsBetter && diff < 0)) {
+                el.classList.add('metric-better');
+            } else {
+                el.classList.add('metric-worse');
+            }
+        }
+
+        /** 手动输入回调：更新分配值、边框颜色、route 差异提示、底部指标 */
+        function onManualInput(sid) {
+            const inp = document.getElementById('manual-' + sid);
+            if (!inp) return;
+            const val = Math.round(parseFloat(inp.value)) || 0;
+            manualAdjust[sid] = val;
+
+            // Color border: green if > optimized, red if < optimized
+            const refVal = Math.round(alloc[sid] || INIT[sid]);
+            inp.classList.remove('manual-modified', 'manual-inc', 'manual-dec');
+            if (val > refVal) {
+                inp.classList.add('manual-inc');
+            } else if (val < refVal) {
+                inp.classList.add('manual-dec');
+            }
+
+            // Update route hint for this route
+            const route = SOL[sid].route;
+            updateRouteHint(route);
+
+            // Auto-recalc metrics
+            updateManualMetrics();
+            updateAdjPrefPct(route);
+        }
+
+        /**
+         * 计算并显示某 route 的手动分配总量与需求量的差异
+         * 差异提示显示在 Adjusted Preferred % 列的上方
+         */
+        function updateRouteHint(route) {
+            const ri = ROUTES.indexOf(route);
+            const hint = document.getElementById('hint-' + ri);
+            if (!hint) return;
+            const rv = RV[route];
+            const routeSids = Object.keys(SOL).filter(s => SOL[s].route === route);
+            let routeTotal = 0;
+            for (const s of routeSids) routeTotal += (manualAdjust[s] || 0);
+            const diff = routeTotal - rv;
+
+            hint.className = 'route-hint'; // reset
+            if (diff === 0) {
+                hint.classList.add('hint-hidden');
+                hint.textContent = '';
+            } else if (diff > 0) {
+                hint.classList.add('hint-over');
+                hint.textContent = '↑ 多 ' + diff.toLocaleString();
+            } else {
+                hint.classList.add('hint-under');
+                hint.textContent = '↓ 缺 ' + Math.abs(diff).toLocaleString();
+            }
+        }
+
+        function updateAllRouteHints() {
+            for (const route of ROUTES) updateRouteHint(route);
+        }
+
+        /** 重新计算 Adjusted 列底部的加权 Cost、LT、Preferred %，并应用颜色比较 */
+        function updateManualMetrics() {
+            let mc = 0, ml = 0, tv = 0;
+            for (const s in manualAdjust) {
+                mc += manualAdjust[s] * SOL[s].cost;
+                ml += manualAdjust[s] * SOL[s].lt;
+                tv += manualAdjust[s];
+            }
+            const wc = tv > 0 ? mc / tv : 0;
+            const wl = tv > 0 ? ml / tv : 0;
+
+            // Compute weighted preferred % for manual
+            let prefSum = 0;
+            for (const s in manualAdjust) {
+                if (SOL[s] && SOL[s].tag === 'Preferred') prefSum += manualAdjust[s];
+            }
+            const wp = tv > 0 ? prefSum / tv * 100 : 0;
+
+            const wcEl = document.getElementById('manual-wc');
+            const wlEl = document.getElementById('manual-wl');
+            const adjPpEl = document.getElementById('sum-adj-pp');
+
+            wcEl.textContent = wc.toFixed(4);
+            wlEl.textContent = wl.toFixed(4);
+            if (adjPpEl) {
+                adjPpEl.textContent = wp.toFixed(1) + '%';
+                applyMetricColor(adjPpEl, wp, autoWeightedPrefPct, true, 1);
+            }
+
+            // Color for Cost (lower is better)
+            applyMetricColor(wcEl, wc, autoWc, false, 4);
+            // Color for Lead Time (lower is better)
+            applyMetricColor(wlEl, wl, autoWl, false, 4);
+        }
+
+        /** 更新 Adjusted 列某个 route 的 Preferred % 显示 */
+        function updateAdjPrefPct(route) {
+            const ri = ROUTES.indexOf(route);
+            const valEl = document.getElementById('adj-pp-val-' + ri);
+            if (!valEl) return;
+            let prefSum = 0;
+            for (const s in SOL) {
+                if (SOL[s].route === route && SOL[s].tag === 'Preferred') {
+                    prefSum += (manualAdjust[s] || 0);
+                }
+            }
+            valEl.textContent = (prefSum / RV[route] * 100).toFixed(1) + '%';
+        }
+
+        function updateAllAdjPrefPct() {
+            for (const route of ROUTES) updateAdjPrefPct(route);
+        }
+
+        /** 重置 Adjusted 列的所有输入为 Optimized 的值 */
+        function resetManualToInit() {
+            for (const s in alloc) {
+                manualAdjust[s] = Math.round(alloc[s]);
+                const inp = document.getElementById('manual-' + s);
+                if (inp) {
+                    inp.value = Math.round(alloc[s]);
+                    inp.classList.remove('manual-modified', 'manual-inc', 'manual-dec');
+                }
+            }
+            updateManualMetrics();
+            updateAllAdjPrefPct();
+            updateAllRouteHints();
+        }
+
+        /** Optimized 调整完成后，激活 Adjusted 列：填入优化值、启用输入框、显示重置按钮 */
+        function activateManualInputs() {
+            for (const s in alloc) {
+                manualAdjust[s] = Math.round(alloc[s]);
+                const input = document.getElementById('manual-' + s);
+                if (input) {
+                    input.value = Math.round(alloc[s]);
+                    input.disabled = false;
+                    input.classList.remove('manual-modified', 'manual-inc', 'manual-dec');
+                }
+            }
+            // Store reference values for comparison
+            autoWc = costSum / TV;
+            autoWl = ltSum / TV;
+            let prefSum = 0;
+            for (const s in alloc) {
+                if (SOL[s] && SOL[s].tag === 'Preferred') prefSum += alloc[s];
+            }
+            autoWeightedPrefPct = TV > 0 ? prefSum / TV * 100 : 0;
+
+            // Show reset button
+            document.getElementById('btnManualReset').style.display = '';
+
+            updateManualMetrics();
+            updateAllAdjPrefPct();
+            updateAllRouteHints();
+        }
+
+        /** 停用 Adjusted 列：清空输入框、禁用输入、隐藏指标和重置按钮（重置 Optimized 时调用） */
+        function deactivateManualInputs() {
+            manualAdjust = {};
+            for (const s in INIT) {
+                const input = document.getElementById('manual-' + s);
+                if (input) {
+                    input.value = '';
+                    input.disabled = true;
+                    input.classList.remove('manual-modified', 'manual-inc', 'manual-dec');
+                }
+            }
+            const wcEl = document.getElementById('manual-wc');
+            const wlEl = document.getElementById('manual-wl');
+            const adjPpEl = document.getElementById('sum-adj-pp');
+            if (wcEl) { wcEl.textContent = '-'; wcEl.className = 'al n sv mc'; }
+            if (wlEl) { wlEl.textContent = '-'; wlEl.className = 'al n sv mc'; }
+            if (adjPpEl) { adjPpEl.textContent = '-'; adjPpEl.className = 'adj-ppc sv'; }
+            for (let i = 0; i < ROUTES.length; i++) {
+                const valEl = document.getElementById('adj-pp-val-' + i);
+                if (valEl) valEl.textContent = '-';
+                const hint = document.getElementById('hint-' + i);
+                if (hint) { hint.className = 'route-hint hint-hidden'; hint.textContent = ''; }
+            }
+            // Hide reset button
+            document.getElementById('btnManualReset').style.display = 'none';
+        }
+
+        // =====================================================================
+        //  Section 7: 底部按钮逻辑 — 自动调整 / 重置
+        // =====================================================================
+
+        /**
+         * 主按钮点击处理：
+         * - 未完成时：启动动画式自动调整
+         * - 动画中再点：跳到完成
+         * - 已完成时：重置
+         */
+        function handleMainBtn() {
+            const b2 = document.getElementById('b2');
+            if (finished) { doReset(); return; }
+            if (autoRunning) {
+                skipToFinish = true;
+                return;
+            }
+            autoRunning = true;
+            skipToFinish = false;
+            b2.textContent = '⚡ 一键调整完';
+            b2.classList.add('instant');
+            const KPF = 15;
+            function frame() {
+                if (skipToFinish) {
+                    let safety = 0;
+                    while (!finished && safety < 1000000) {
+                        if (!transferSilent()) break;
+                        safety++;
+                    }
+                    finished = true;
+                    updAllCells();
+                    updMetrics();
+                    updAllPrefPct();
+                    onFinish();
+                    return;
+                }
+                for (let i = 0; i < KPF; i++) {
+                    if (!transfer1()) { onFinish(); return; }
+                }
+                requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+        }
+
+        /** 自动调整完成后的收尾处理：更新按钮状态、激活手动列 */
+        function onFinish() {
+            autoRunning = false;
+            finished = true;
+            const b2 = document.getElementById('b2');
+            b2.disabled = false;
+            b2.textContent = '🔄 重置';
+            b2.classList.remove('instant');
+            b2.classList.add('rs');
+            document.getElementById('sd').textContent = '✅ 调整完成！可在 Adjusted 列手动微调';
+            document.getElementById('dt').textContent = '最终加权成本: ' + (costSum / TV).toFixed(4) + ' usd/kg · 加权时效: ' + (ltSum / TV).toFixed(4) + ' days';
+
+            // Update optimized weighted preferred %
+            updAllPrefPct();
+
+            // Activate manual inputs with optimized values
+            activateManualInputs();
+        }
+
+        /** 重置所有状态为初始 LT Driven 值 */
+        function doReset() {
+            init();
+            finished = false; autoRunning = false; skipToFinish = false;
+            const b2 = document.getElementById('b2');
+            b2.disabled = false;
+            b2.textContent = '▶ 自动调整到完成';
+            b2.classList.remove('rs', 'instant');
+            for (const s in INIT) {
+                const c = document.getElementById('cur-' + s);
+                if (c) { c.innerHTML = Math.round(INIT[s]).toLocaleString(); c.className = 'al ac n'; }
+            }
+            updAllPrefPct();
+            document.getElementById('cur-wc').textContent = initialLc;
+            document.getElementById('cur-wl').textContent = initialLl;
+            // Reset optimized weighted preferred % to LT Driven value
+            const ltWP = calcWeightedPrefPctFromAlloc(INIT);
+            document.getElementById('sum-pp').textContent = ltWP + '%';
+            document.getElementById('sd').textContent = 'Optimized 列 = LT Driven 初始值，等待调整';
+            document.getElementById('dt').textContent = '预算目标: ' + getBUD() + ' usd/kg';
+
+            // Deactivate manual inputs
+            deactivateManualInputs();
+        }
+
+        // =====================================================================
+        //  Section 8: 文件上传处理 — 拖拽 / 点选 CSV 
+        // =====================================================================
+        function showError(msg) {
+            const box = document.getElementById('errorBox');
+            box.style.display = 'block';
+            box.textContent = '❌ ' + msg;
+        }
+        function clearError() {
+            document.getElementById('errorBox').style.display = 'none';
+        }
+
+        function handleFile(file) {
+            clearError();
+            if (!file.name.toLowerCase().endsWith('.csv')) {
+                showError('请上传 .csv 格式的文件。Excel 文件请先「另存为 → CSV UTF-8」。');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const rawData = parseCsv(e.target.result);
+                    processAndRender(rawData);
+                } catch (err) {
+                    showError(err.message);
+                }
+            };
+            reader.onerror = function () { showError('文件读取失败，请重试。'); };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function goBack() {
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('uploadPage').style.display = '';
+            document.getElementById('tableContainer').innerHTML = '';
+        }
+
+        // Setup drag & drop
+        (function () {
+            const zone = document.getElementById('dropZone');
+            const input = document.getElementById('fileInput');
+
+            zone.addEventListener('click', function (e) {
+                if (e.target.tagName !== 'BUTTON') input.click();
+            });
+
+            input.addEventListener('change', function () {
+                if (this.files.length > 0) handleFile(this.files[0]);
+                this.value = '';
+            });
+
+            zone.addEventListener('dragover', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                zone.classList.add('drag-over');
+            });
+            zone.addEventListener('dragleave', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                zone.classList.remove('drag-over');
+            });
+            zone.addEventListener('drop', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                zone.classList.remove('drag-over');
+                if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+            });
+
+            document.body.addEventListener('dragover', function (e) { e.preventDefault(); });
+            document.body.addEventListener('drop', function (e) { e.preventDefault(); });
+        })();
+    </script>
+</body>
+
+</html>

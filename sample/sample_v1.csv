@@ -1,0 +1,39 @@
+Routes,Solution ID,Vendor,Vendor Max Capacity (kg/week),Vendor Tag,Cost (usd/kg),Lead time,Routes Volume
+CN--PVG-US-P,US-01,DHL,12000,Preferred,6.2,3,28500
+CN--PVG-US-P,US-02,FedEx,15000,Preferred,6.8,2.5,28500
+CN--PVG-US-P,US-03,UPS,10000,Preferred,7.5,2,28500
+CN--PVG-US-P,US-04,SF Express,8000,,5.5,4,28500
+CN--PVG-US-P,US-05,YTO Cargo,6000,,4.8,5,28500
+CN--PVG-US-P,US-06,Kerry,9000,,6.0,3.5,28500
+CN--PVG-US-T,US-07,DHL,10000,Preferred,12.5,2,8200
+CN--PVG-US-T,US-08,FedEx,8000,Preferred,13.0,1.8,8200
+CN--PVG-US-T,US-09,Cainiao,12000,,11.0,3,8200
+CN--PVG-US-T,US-10,ZTO Express,7000,,10.5,3.5,8200
+CN--CAN-EU-P,EU-01,Maersk Air,14000,Preferred,5.0,3,32000
+CN--CAN-EU-P,EU-02,Cargolux,11000,Preferred,5.6,2.5,32000
+CN--CAN-EU-P,EU-03,Lufthansa,9000,Preferred,6.2,2,32000
+CN--CAN-EU-P,EU-04,Turkish Cargo,13000,,4.5,4,32000
+CN--CAN-EU-P,EU-05,Qatar Cargo,8000,,4.8,3.5,32000
+CN--CAN-EU-P,EU-06,Etihad Cargo,6000,,5.2,3.8,32000
+CN--CAN-JP-P,JP-01,ANA Cargo,8000,Preferred,4.5,1.5,15600
+CN--CAN-JP-P,JP-02,JAL Cargo,7000,Preferred,4.8,1.8,15600
+CN--CAN-JP-P,JP-03,Nippon Express,6000,Preferred,5.2,2,15600
+CN--CAN-JP-P,JP-04,Sagawa,5000,,3.8,3,15600
+CN--CAN-JP-P,JP-05,Yamato,4000,,4.0,2.5,15600
+CN--SZX-KR-P,KR-01,Korean Air,10000,Preferred,4.2,1.5,12400
+CN--SZX-KR-P,KR-02,Asiana,8000,Preferred,4.6,2,12400
+CN--SZX-KR-P,KR-03,Hanjin,6000,,3.5,3,12400
+CN--SZX-KR-P,KR-04,CJ Logistics,5000,,3.8,2.8,12400
+CN--SZX-SEA-T,SEA-01,SIA Cargo,9000,Preferred,8.5,2.5,18700
+CN--SZX-SEA-T,SEA-02,Cathay Cargo,11000,Preferred,9.0,2,18700
+CN--SZX-SEA-T,SEA-03,Thai Cargo,7000,Preferred,9.8,2.2,18700
+CN--SZX-SEA-T,SEA-04,VietJet Air,8000,,7.5,3.5,18700
+CN--SZX-SEA-T,SEA-05,Lion Air Cargo,6000,,7.0,4,18700
+CN--SZX-SEA-T,SEA-06,Garuda Cargo,5000,,8.2,3,18700
+CN--PVG-AU-P,AU-01,Qantas Freight,7000,Preferred,7.8,3,9800
+CN--PVG-AU-P,AU-02,Virgin Cargo,5000,Preferred,8.2,2.5,9800
+CN--PVG-AU-P,AU-03,Toll Group,6000,,6.5,4,9800
+CN--PVG-AU-P,AU-04,StarTrack,4000,,7.0,3.5,9800
+CN--CAN-ME-T,ME-01,Emirates,12000,Preferred,11.5,2,6300
+CN--CAN-ME-T,ME-02,Saudia Cargo,8000,,10.0,3,6300
+CN--CAN-ME-T,ME-03,Gulf Air,5000,,9.5,3.5,6300
